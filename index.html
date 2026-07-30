@@ -2,376 +2,330 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>🐙 章鱼工作台</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#f0f2f5;--card:#fff;--pri:#ff6b35;--sec:#004e89;--text:#1d3557;--sub:#6b7280;--radius:12px;--nav-h:56px}
-html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+:root{--bg:#f0f2f5;--card:#fff;--pri:#ff6b35;--sec:#004e89;--text:#1d3557;--sub:#6b7280;--radius:12px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding-bottom:30px}
 
-/* App layout */
-.app{display:flex;flex-direction:column;height:100%;position:relative}
-.header{background:linear-gradient(135deg,var(--sec),#0066cc);color:#fff;padding:12px 16px;text-align:center;font-size:18px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.1);z-index:50;position:relative}
+/* 顶部标题 */
+.header{background:linear-gradient(135deg,var(--sec),#0066cc);color:#fff;padding:14px 16px;text-align:center;font-size:20px;font-weight:700;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 
-/* Radio inputs — hidden, at top of .app */
-.app>input[type="radio"]{position:absolute;opacity:0;width:0;height:0;z-index:-1;pointer-events:none}
+/* 快速导航 */
+.quick-nav{display:flex;flex-wrap:wrap;background:#fff;padding:8px 4px;border-bottom:1px solid #e0e0e0;position:sticky;top:50px;z-index:99;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.quick-nav a{flex:1;min-width:14%;text-align:center;font-size:12px;padding:8px 2px;color:var(--sec);text-decoration:none;border-radius:8px;transition:background .2s}
+.quick-nav a:active{background:#f0f0f0}
+.quick-nav a .nav-icon{display:block;font-size:18px;margin-bottom:2px}
 
-/* Panels — default hidden */
-.panel{display:none;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
-.panel.active{display:block}
+/* 通用section */
+.section{padding:16px;max-width:800px;margin:0 auto}
+.section-title{font-size:18px;font-weight:700;color:var(--sec);margin:20px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--pri);scroll-margin-top:110px}
 
-/* Bottom nav */
-.navbar{display:flex;background:var(--card);border-top:1px solid #e0e0e0;position:relative;z-index:50;height:var(--nav-h)}
-.navbar label{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:10px;padding:6px 2px;color:var(--sub);transition:color .2s;-webkit-tap-highlight-color:transparent;user-select:none}
-.navbar label .nav-icon{font-size:18px;margin-bottom:2px}
-.navbar label.active{color:var(--pri)}
-
-/* Checkbox hack: radio:checked ~ .app children */
-#nav-checkin:checked ~ .navbar label[for="nav-checkin"],
-#nav-news:checked ~ .navbar label[for="nav-news"],
-#nav-drama:checked ~ .navbar label[for="nav-drama"],
-#nav-hot:checked ~ .navbar label[for="nav-hot"],
-#nav-review:checked ~ .navbar label[for="nav-review"],
-#nav-english:checked ~ .navbar label[for="nav-english"],
-#nav-ai:checked ~ .navbar label[for="nav-ai"]{color:var(--pri);font-weight:600}
-
-#nav-checkin:checked ~ .main .panel-checkin,
-#nav-news:checked ~ .main .panel-news,
-#nav-drama:checked ~ .main .panel-drama,
-#nav-hot:checked ~ .main .panel-hot,
-#nav-review:checked ~ .main .panel-review,
-#nav-english:checked ~ .main .panel-english,
-#nav-ai:checked ~ .main .panel-ai{display:block}
-
-/* Main content area */
-.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
-
-/* ===== 打卡面板 ===== */
-.date-bar{font-size:13px;color:var(--sub);margin:4px 0 6px}
-.progress-wrap{background:#e0e0e0;border-radius:6px;height:8px;margin-bottom:12px;overflow:hidden}
-.progress-inner{background:linear-gradient(90deg,var(--pri),#ff8c5a);height:100%;border-radius:6px;transition:width .3s}
+/* 卡片 */
 .card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.card-title{font-size:16px;font-weight:700;color:var(--sec);margin-bottom:10px;display:flex;align-items:center;gap:6px}
-.task-row{display:flex;align-items:center;padding:8px 0;border-bottom:1px solid #f0f0f0}
+.card-title{font-size:16px;font-weight:700;color:var(--sec);margin-bottom:10px}
+
+/* 打卡 */
+.date-bar{font-size:14px;color:var(--sub);margin-bottom:8px}
+.progress-wrap{background:#e0e0e0;border-radius:6px;height:10px;margin-bottom:14px;overflow:hidden}
+.progress-inner{background:linear-gradient(90deg,var(--pri),#ff8c5a);height:100%;border-radius:6px;transition:width .3s;width:0}
+.task-row{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #f0f0f0}
 .task-row:last-child{border-bottom:none}
-.task-row input[type="checkbox"]{width:22px;height:22px;accent-color:var(--pri);margin-right:10px;cursor:pointer;-webkit-appearance:checkbox;appearance:checkbox;flex-shrink:0}
-.task-label{font-size:14px;flex:1}
+.task-row input[type="checkbox"]{width:24px;height:24px;accent-color:var(--pri);margin-right:10px;cursor:pointer;flex-shrink:0}
+.task-label{font-size:15px;flex:1}
 .task-label.done{color:var(--sub);text-decoration:line-through}
 .task-time{font-size:12px;color:var(--pri);font-weight:600;margin-left:6px;white-space:nowrap}
 .del-btn{background:#ff4444;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;margin-left:6px}
-.add-bar{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed #ddd}
-.add-bar input[type="text"]{flex:1;border:1px solid #ddd;border-radius:8px;padding:8px 12px;font-size:14px;outline:none}
+.add-bar{display:flex;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed #ddd}
+.add-bar input[type="text"]{flex:1;border:1px solid #ddd;border-radius:8px;padding:10px 12px;font-size:15px;outline:none}
 .add-bar input[type="text"]:focus{border-color:var(--pri)}
-.add-btn{background:var(--pri);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:14px;cursor:pointer;white-space:nowrap}
-.empty-tip{font-size:13px;color:#999;text-align:center;padding:8px 0}
+.add-btn{background:var(--pri);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:14px;cursor:pointer;white-space:nowrap}
+.empty-tip{font-size:14px;color:#999;text-align:center;padding:12px 0}
 
-/* ===== 信息面板通用 ===== */
-.section-title{font-size:17px;font-weight:700;color:var(--sec);margin:16px 0 10px;display:flex;align-items:center;gap:6px}
-.info-card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.info-title{font-size:15px;font-weight:600;margin-bottom:4px}
-.info-desc{font-size:13px;color:var(--sub);line-height:1.8}
+/* 信息卡片 */
+.info-card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.info-title{font-size:15px;font-weight:600;margin-bottom:6px}
+.info-desc{font-size:14px;color:var(--sub);line-height:1.8}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px;margin:2px 4px 4px 0}
 .tag-hot{background:#ff6b3520;color:var(--pri)}
 .tag-new{background:#004e8920;color:var(--sec)}
 .tag-tip{background:#ffc85720;color:#b8860b}
 .tag-free{background:#10b98120;color:#059669}
 
-/* ===== 英语面板 ===== */
-.eng-card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.eng-word{font-size:20px;font-weight:700;color:var(--sec)}
-.eng-phonetic{font-size:13px;color:var(--sub);margin:2px 0}
-.eng-meaning{font-size:14px;margin:2px 0}
-.eng-example{font-size:13px;color:var(--sub);line-height:1.6;margin:6px 0;padding:8px;background:#f8f8f8;border-radius:6px}
+/* 英语 */
+.eng-card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.eng-word{font-size:22px;font-weight:700;color:var(--sec)}
+.eng-phonetic{font-size:14px;color:var(--sub);margin:2px 0}
+.eng-meaning{font-size:15px;margin:4px 0}
+.eng-example{font-size:13px;color:var(--sub);line-height:1.6;margin:8px 0;padding:10px;background:#f8f8f8;border-radius:8px}
 
-/* ===== AI技巧面板 ===== */
-.tip-card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);border-left:3px solid var(--pri)}
-.tip-title{font-size:15px;font-weight:600;margin-bottom:6px}
-.tip-body{font-size:13px;color:var(--sub);line-height:1.8}
-.tip-step{display:flex;align-items:flex-start;margin:6px 0}
-.tip-num{background:var(--pri);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-right:8px;flex-shrink:0}
+/* AI技巧 */
+.tip-card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);border-left:4px solid var(--pri)}
+.tip-title{font-size:16px;font-weight:600;margin-bottom:8px}
+.tip-body{font-size:14px;color:var(--sub);line-height:1.8}
+.tip-step{display:flex;align-items:flex-start;margin:8px 0}
+.tip-num{background:var(--pri);color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-right:8px;flex-shrink:0}
 
 /* Toast */
-.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:var(--sec);color:#fff;padding:10px 24px;border-radius:10px;font-size:14px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--sec);color:#fff;padding:10px 24px;border-radius:10px;font-size:14px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.show{opacity:1}
-
-/* Desktop */
-@media(min-width:768px){
-  .panel{padding:20px 32px;max-width:800px;margin:0 auto}
-  .navbar label{font-size:11px}
-  .navbar label .nav-icon{font-size:20px}
-}
 </style>
 </head>
 <body>
-<div class="app">
 
-  <!-- Hidden radio inputs for navigation -->
-  <input type="radio" id="nav-checkin" name="nav" checked>
-  <input type="radio" id="nav-news" name="nav">
-  <input type="radio" id="nav-drama" name="nav">
-  <input type="radio" id="nav-hot" name="nav">
-  <input type="radio" id="nav-review" name="nav">
-  <input type="radio" id="nav-english" name="nav">
-  <input type="radio" id="nav-ai" name="nav">
+<div class="header">🐙 章鱼工作台</div>
 
-  <div class="header">🐙 章鱼工作台</div>
+<!-- 快速导航 -->
+<div class="quick-nav">
+  <a href="#checkin"><span class="nav-icon">✅</span>打卡</a>
+  <a href="#news"><span class="nav-icon">📰</span>新闻</a>
+  <a href="#drama"><span class="nav-icon">🎬</span>短剧</a>
+  <a href="#hot"><span class="nav-icon">🔥</span>爆款</a>
+  <a href="#review"><span class="nav-icon">📊</span>复盘</a>
+  <a href="#english"><span class="nav-icon">📚</span>英语</a>
+  <a href="#ai"><span class="nav-icon">🤖</span>AI</a>
+</div>
 
-  <!-- Main content panels -->
-  <div class="main">
+<!-- ============ 打卡 ============ -->
+<div class="section" id="checkin">
+  <div class="section-title">✅ 每日打卡</div>
+  <div class="date-bar" id="dateBar"></div>
+  <div class="progress-wrap"><div class="progress-inner" id="progressBar"></div></div>
 
-    <!-- 打卡面板 -->
-    <div class="panel panel-checkin active">
-      <div class="date-bar" id="dateBar"></div>
-      <div class="progress-wrap"><div class="progress-inner" id="progressBar"></div></div>
-
-      <div class="card">
-        <div class="card-title">📋 每日固定任务</div>
-        <div id="fixedTasks"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">📌 自定义任务</div>
-        <div id="customTasks"></div>
-        <div class="add-bar">
-          <input type="text" id="taskInput" placeholder="输入新任务..." autocomplete="off">
-          <button class="add-btn" id="addBtn">+ 添加</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 新闻面板 -->
-    <div class="panel panel-news">
-      <div class="section-title">📰 商业新闻 & 创业风口</div>
-      <div class="info-card">
-        <div class="info-title">TEMU北美市场渗透率突破35%</div>
-        <span class="tag tag-hot">热门</span>
-        <div class="info-desc">TEMU在北美电商市场份额持续攀升，社交电商模式正在重塑消费格局。跨境卖家应关注本地化运营和合规要求的变化。</div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">东南亚直播电商爆发式增长</div>
-        <span class="tag tag-new">新趋势</span>
-        <div class="info-desc">TikTok Shop东南亚GMV同比增长300%，直播带货成为新流量入口。建议关注东南亚选品机会和短视频营销策略。</div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">AI选品工具成为卖家标配</div>
-        <span class="tag tag-tip">洞察</span>
-        <div class="info-desc">AI驱动的选品、定价、广告优化工具正在改变跨境电商运营方式。掌握AI工具的使用将成为卖家的核心竞争力。</div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">中东市场成为跨境新蓝海</div>
-        <span class="tag tag-new">新机会</span>
-        <div class="info-desc">中东电商市场年增长率超25%，消费力强、竞争相对低。TEMU已开通中东站点，建议提前布局。</div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">欧盟新规：跨境电商合规升级</div>
-        <span class="tag tag-hot">重要</span>
-        <div class="info-desc">欧盟EPR、GPSR等新规陆续生效，跨境卖家需关注产品合规、环保标签要求，避免listing被下架。</div>
-      </div>
-    </div>
-
-    <!-- 短剧面板 -->
-    <div class="panel panel-drama">
-      <div class="section-title">🎬 短剧灵感 & 创作文案</div>
-      <div class="info-card">
-        <div class="info-title">🔥 反转类：意外身份揭露</div>
-        <span class="tag tag-hot">爆款</span>
-        <div class="info-desc">主角看似普通人，关键时刻揭露惊人身份（隐藏富豪/顶级专家/失散亲人）。反转点设在第3-5秒，制造悬念。</div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">💡 共情类：小人物的逆袭</div>
-        <span class="tag tag-tip">共鸣</span>
-        <div class="info-desc">外卖员、保洁阿姨等底层人物逆袭的故事。关键是前3秒建立共情："我也经历过"，结尾给出爽感。</div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">⚡ 冲突类：价值观碰撞</div>
-        <span class="tag tag-new">新形式</span>
-        <div class="info-desc">传统与现代、节俭与消费、亲情与独立——用对话冲突展现价值观碰撞。适合带货：冲突场景中自然植入产品解决方案。</div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">🎯 带货类：痛点→解决方案</div>
-        <span class="tag tag-hot">实用</span>
-        <div class="info-desc">前3秒展示痛点（厨房乱、收纳难），5秒转折展示解决方案（产品），8秒结尾展示效果对比。适合30秒短视频带货。</div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">💕 情感类：温暖治愈</div>
-        <span class="tag tag-tip">治愈</span>
-        <div class="info-desc">宠物暖心瞬间、邻里互助故事、亲子互动场景。低冲突、高情绪价值，适合打造品牌人设和粉丝粘性。</div>
-      </div>
-    </div>
-
-    <!-- 爆款面板 -->
-    <div class="panel panel-hot">
-      <div class="section-title">🔥 跨境爆款产品</div>
-      <div class="info-card">
-        <div class="info-title">🏠 家居收纳系列</div>
-        <span class="tag tag-hot">热卖</span><span class="tag tag-new">新品</span>
-        <div class="info-desc">多功能收纳盒、厨房置物架、衣柜整理袋。客单价$8-15，利润率40-60%。短视频展示收纳前后对比效果极佳。</div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">🐾 宠物用品爆款</div>
-        <span class="tag tag-hot">热卖</span>
-        <div class="info-desc">宠物自动喂食器、可折叠狗窝、猫咪互动玩具。欧美宠物市场超$200B，TEMU宠物类目增速超150%。</div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">💡 智能小家电</div>
-        <span class="tag tag-new">趋势</span>
-        <div class="info-desc">迷你投影仪、便携果汁机、智能氛围灯。短视频展示使用效果，容易引发购买冲动。</div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">🎨 DIY手工艺品</div>
-        <span class="tag tag-free">蓝海</span>
-        <div class="info-desc">手工编织包、DIY饰品套装、创意画框。差异化强、竞争低，适合种草展示和内容带货。</div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">🧴 美妆工具配件</div>
-        <span class="tag tag-hot">热卖</span><span class="tag tag-tip">高利润</span>
-        <div class="info-desc">化妆刷套装、美甲贴片、头发造型工具。低客单价高复购，适合直播展示效果对比。</div>
-      </div>
-    </div>
-
-    <!-- 复盘面板 -->
-    <div class="panel panel-review">
-      <div class="section-title">📊 内容复盘</div>
-      <div class="info-card">
-        <div class="info-title">📋 今日复盘模板</div>
-        <div class="info-desc" style="line-height:2">
-          <strong>1. 数据回顾</strong><br>
-          └ 昨日播放量：___ ｜ 新增粉丝：___ ｜ 转化订单：___<br>
-          <strong>2. 内容分析</strong><br>
-          └ 哪条视频表现最好？为什么？<br>
-          └ 哪条表现最差？下次怎么改？<br>
-          <strong>3. 下一步计划</strong><br>
-          └ 明天要拍什么主题？<br>
-          └ 选品方向是否需要调整？<br>
-          <strong>4. 学习记录</strong><br>
-          └ 今天学了什么新技巧/新工具？
-        </div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">🎯 本周目标追踪</div>
-        <div class="info-desc" style="line-height:2">
-          📹 发布视频数：___ / 7<br>
-          🛒 选品上架数：___ / 5<br>
-          📈 粉丝增长目标：___ / 100<br>
-          💰 GMV目标：___ / $500
-        </div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">⚠️ 常见问题自查</div>
-        <div class="info-desc" style="line-height:1.8">
-          • 视频前3秒是否有足够吸引力？<br>
-          • 产品展示是否清晰自然？<br>
-          • 是否有明确的CTA引导购买？<br>
-          • 发布时间是否在流量高峰？<br>
-          • 标题/封面是否足够吸引点击？
-        </div>
-      </div>
-      <div class="info-card">
-        <div class="info-title">💡 优化建议</div>
-        <div class="info-desc" style="line-height:1.8">
-          • 每条视频发完后，24小时内看数据趋势<br>
-          • 播放量<500的视频，分析标题和封面是否吸引<br>
-          • 转化率<2%的视频，检查产品展示和CTA<br>
-          • 评论区是选品灵感的金矿，每日翻看
-        </div>
-      </div>
-    </div>
-
-    <!-- 英语面板 -->
-    <div class="panel panel-english">
-      <div class="section-title">📚 每日英语学习</div>
-      <div class="eng-card">
-        <div class="eng-word">trending</div>
-        <div class="eng-phonetic">/ˈtrendɪŋ/</div>
-        <div class="eng-meaning">热门的；正在流行的</div>
-        <div class="eng-example">💡 This product is <strong>trending</strong> on TEMU right now.<br>（这个产品目前在TEMU上很热门。）</div>
-      </div>
-      <div class="eng-card">
-        <div class="eng-word">conversion rate</div>
-        <div class="eng-phonetic">/kənˈvɜːrʃən reɪt/</div>
-        <div class="eng-meaning">转化率</div>
-        <div class="eng-example">💡 Our <strong>conversion rate</strong> improved after optimizing the listing.<br>（优化listing后我们的转化率提升了。）</div>
-      </div>
-      <div class="eng-card">
-        <div class="eng-word">markup</div>
-        <div class="eng-phonetic">/ˈmɑːrkʌp/</div>
-        <div class="eng-meaning">加价；利润空间</div>
-        <div class="eng-example">💡 A 50% <strong>markup</strong> gives us enough room for promotions.<br>（50%的加价率给我们促销空间。）</div>
-      </div>
-      <div class="eng-card">
-        <div class="eng-word">dropshipping</div>
-        <div class="eng-phonetic">/ˈdrɒpʃɪpɪŋ/</div>
-        <div class="eng-meaning">一件代发；无库存电商模式</div>
-        <div class="eng-example">💡 <strong>Dropshipping</strong> reduces our inventory risk significantly.<br>（一件代发大大降低了库存风险。）</div>
-      </div>
-      <div class="eng-card">
-        <div class="eng-word">SKU</div>
-        <div class="eng-phonetic">/ˌesˈkeɪˈjuː/</div>
-        <div class="eng-meaning">库存单位；产品规格编号</div>
-        <div class="eng-example">💡 We added 20 new <strong>SKUs</strong> to our store this week.<br>（这周新增了20个SKU。）</div>
-      </div>
-    </div>
-
-    <!-- AI视频面板 -->
-    <div class="panel panel-ai">
-      <div class="section-title">🤖 AI短视频创作学习</div>
-      <div class="tip-card">
-        <div class="tip-title">🔧 推荐AI视频工具</div>
-        <div class="tip-body">
-          <div style="margin:6px 0"><strong>CapCut（剪映国际版）</strong> — 免费，AI字幕+模板+特效</div>
-          <div style="margin:6px 0"><strong>Canva</strong> — 图文视频一体化，快速生成</div>
-          <div style="margin:6px 0"><strong>HeyGen/AI数字人</strong> — AI虚拟主播，无需真人出镜</div>
-          <div style="margin:6px 0"><strong>Pictory</strong> — 文字转视频，文案自动变短视频</div>
-        </div>
-      </div>
-      <div class="tip-card">
-        <div class="tip-title">⚡ 30秒带货视频制作流程</div>
-        <div class="tip-body">
-          <div class="tip-step"><span class="tip-num">1</span>选品拍照/录屏（产品实拍5-8张）</div>
-          <div class="tip-step"><span class="tip-num">2</span>CapCut导入 → 选模板 → AI配字幕</div>
-          <div class="tip-step"><span class="tip-num">3</span>加BGM → 调节奏 → 前3秒hook文字</div>
-          <div class="tip-step"><span class="tip-num">4</span>结尾加CTA → "点击链接购买"</div>
-          <div class="tip-step"><span class="tip-num">5</span>导出 → 发布TEMU/TikTok/Instagram</div>
-        </div>
-      </div>
-      <div class="tip-card">
-        <div class="tip-title">🎯 AI视频带货3大技巧</div>
-        <div class="tip-body">
-          <div style="margin:6px 0"><strong>技巧1：AI字幕精简</strong> — 不超过8字/行，3秒读完</div>
-          <div style="margin:6px 0"><strong>技巧2：前3秒决定生死</strong> — 用悬念/冲突/痛点开头</div>
-          <div style="margin:6px 0"><strong>技巧3：AI数字人带货</strong> — HeyGen生成虚拟主播，省去真人出镜成本</div>
-        </div>
-      </div>
-      <div class="tip-card">
-        <div class="tip-title">📈 短视频数据分析要点</div>
-        <div class="tip-body">
-          <div style="margin:6px 0"><strong>完播率</strong> — 超过30%才算合格，低于15%需重拍</div>
-          <div style="margin:6px 0"><strong>点赞率</strong> — 超过3%说明内容有吸引力</div>
-          <div style="margin:6px 0"><strong>评论率</strong> — 超过1%说明引发讨论，适合做互动</div>
-          <div style="margin:6px 0"><strong>分享率</strong> — 超过0.5%说明有传播力，加大推广</div>
-        </div>
-      </div>
-    </div>
-
-  </div><!-- main -->
-
-  <!-- Bottom navigation — labels trigger radio inputs -->
-  <div class="navbar">
-    <label for="nav-checkin"><span class="nav-icon">✅</span>打卡</label>
-    <label for="nav-news"><span class="nav-icon">📰</span>新闻</label>
-    <label for="nav-drama"><span class="nav-icon">🎬</span>短剧</label>
-    <label for="nav-hot"><span class="nav-icon">🔥</span>爆款</label>
-    <label for="nav-review"><span class="nav-icon">📊</span>复盘</label>
-    <label for="nav-english"><span class="nav-icon">📚</span>英语</label>
-    <label for="nav-ai"><span class="nav-icon">🤖</span>AI</label>
+  <div class="card">
+    <div class="card-title">📋 每日固定任务</div>
+    <div id="fixedTasks"></div>
   </div>
 
-</div><!-- app -->
+  <div class="card">
+    <div class="card-title">📌 自定义任务</div>
+    <div id="customTasks"></div>
+    <div class="add-bar">
+      <input type="text" id="taskInput" placeholder="输入新任务..." autocomplete="off">
+      <button class="add-btn" id="addBtn">+ 添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 新闻 ============ -->
+<div class="section" id="news">
+  <div class="section-title">📰 商业新闻 & 创业风口</div>
+  <div class="info-card">
+    <div class="info-title">TEMU北美市场渗透率突破35%</div>
+    <span class="tag tag-hot">热门</span>
+    <div class="info-desc">TEMU在北美电商市场份额持续攀升，社交电商模式正在重塑消费格局。跨境卖家应关注本地化运营和合规要求的变化。</div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">东南亚直播电商爆发式增长</div>
+    <span class="tag tag-new">新趋势</span>
+    <div class="info-desc">TikTok Shop东南亚GMV同比增长300%，直播带货成为新流量入口。建议关注东南亚选品机会和短视频营销策略。</div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">AI选品工具成为卖家标配</div>
+    <span class="tag tag-tip">洞察</span>
+    <div class="info-desc">AI驱动的选品、定价、广告优化工具正在改变跨境电商运营方式。掌握AI工具的使用将成为卖家的核心竞争力。</div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">中东市场成为跨境新蓝海</div>
+    <span class="tag tag-new">新机会</span>
+    <div class="info-desc">中东电商市场年增长率超25%，消费力强、竞争相对低。TEMU已开通中东站点，建议提前布局。</div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">欧盟新规：跨境电商合规升级</div>
+    <span class="tag tag-hot">重要</span>
+    <div class="info-desc">欧盟EPR、GPSR等新规陆续生效，跨境卖家需关注产品合规、环保标签要求，避免listing被下架。</div>
+  </div>
+</div>
+
+<!-- ============ 短剧 ============ -->
+<div class="section" id="drama">
+  <div class="section-title">🎬 短剧灵感 & 创作文案</div>
+  <div class="info-card">
+    <div class="info-title">🔥 反转类：意外身份揭露</div>
+    <span class="tag tag-hot">爆款</span>
+    <div class="info-desc">主角看似普通人，关键时刻揭露惊人身份（隐藏富豪/顶级专家/失散亲人）。反转点设在第3-5秒，制造悬念。</div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">💡 共情类：小人物的逆袭</div>
+    <span class="tag tag-tip">共鸣</span>
+    <div class="info-desc">外卖员、保洁阿姨等底层人物逆袭的故事。关键是前3秒建立共情："我也经历过"，结尾给出爽感。</div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">⚡ 冲突类：价值观碰撞</div>
+    <span class="tag tag-new">新形式</span>
+    <div class="info-desc">传统与现代、节俭与消费、亲情与独立——用对话冲突展现价值观碰撞。适合带货：冲突场景中自然植入产品解决方案。</div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">🎯 带货类：痛点→解决方案</div>
+    <span class="tag tag-hot">实用</span>
+    <div class="info-desc">前3秒展示痛点（厨房乱、收纳难），5秒转折展示解决方案（产品），8秒结尾展示效果对比。适合30秒短视频带货。</div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">💕 情感类：温暖治愈</div>
+    <span class="tag tag-tip">治愈</span>
+    <div class="info-desc">宠物暖心瞬间、邻里互助故事、亲子互动场景。低冲突、高情绪价值，适合打造品牌人设和粉丝粘性。</div>
+  </div>
+</div>
+
+<!-- ============ 爆款 ============ -->
+<div class="section" id="hot">
+  <div class="section-title">🔥 跨境爆款产品</div>
+  <div class="info-card">
+    <div class="info-title">🏠 家居收纳系列</div>
+    <span class="tag tag-hot">热卖</span><span class="tag tag-new">新品</span>
+    <div class="info-desc">多功能收纳盒、厨房置物架、衣柜整理袋。客单价$8-15，利润率40-60%。短视频展示收纳前后对比效果极佳。</div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">🐾 宠物用品爆款</div>
+    <span class="tag tag-hot">热卖</span>
+    <div class="info-desc">宠物自动喂食器、可折叠狗窝、猫咪互动玩具。欧美宠物市场超$200B，TEMU宠物类目增速超150%。</div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">💡 智能小家电</div>
+    <span class="tag tag-new">趋势</span>
+    <div class="info-desc">迷你投影仪、便携果汁机、智能氛围灯。短视频展示使用效果，容易引发购买冲动。</div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">🎨 DIY手工艺品</div>
+    <span class="tag tag-free">蓝海</span>
+    <div class="info-desc">手工编织包、DIY饰品套装、创意画框。差异化强、竞争低，适合种草展示和内容带货。</div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">🧴 美妆工具配件</div>
+    <span class="tag tag-hot">热卖</span><span class="tag tag-tip">高利润</span>
+    <div class="info-desc">化妆刷套装、美甲贴片、头发造型工具。低客单价高复购，适合直播展示效果对比。</div>
+  </div>
+</div>
+
+<!-- ============ 复盘 ============ -->
+<div class="section" id="review">
+  <div class="section-title">📊 内容复盘</div>
+  <div class="info-card">
+    <div class="info-title">📋 今日复盘模板</div>
+    <div class="info-desc" style="line-height:2.2">
+      <strong>1. 数据回顾</strong><br>
+      └ 昨日播放量：___ ｜ 新增粉丝：___ ｜ 转化订单：___<br>
+      <strong>2. 内容分析</strong><br>
+      └ 哪条视频表现最好？为什么？<br>
+      └ 哪条表现最差？下次怎么改？<br>
+      <strong>3. 下一步计划</strong><br>
+      └ 明天要拍什么主题？<br>
+      └ 选品方向是否需要调整？<br>
+      <strong>4. 学习记录</strong><br>
+      └ 今天学了什么新技巧/新工具？
+    </div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">🎯 本周目标追踪</div>
+    <div class="info-desc" style="line-height:2.2">
+      📹 发布视频数：___ / 7<br>
+      🛒 选品上架数：___ / 5<br>
+      📈 粉丝增长目标：___ / 100<br>
+      💰 GMV目标：___ / $500
+    </div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">⚠️ 常见问题自查</div>
+    <div class="info-desc" style="line-height:2">
+      • 视频前3秒是否有足够吸引力？<br>
+      • 产品展示是否清晰自然？<br>
+      • 是否有明确的CTA引导购买？<br>
+      • 发布时间是否在流量高峰？<br>
+      • 标题/封面是否足够吸引点击？
+    </div>
+  </div>
+  <div class="info-card">
+    <div class="info-title">💡 优化建议</div>
+    <div class="info-desc" style="line-height:2">
+      • 每条视频发完后，24小时内看数据趋势<br>
+      • 播放量&lt;500的视频，分析标题和封面是否吸引<br>
+      • 转化率&lt;2%的视频，检查产品展示和CTA<br>
+      • 评论区是选品灵感的金矿，每日翻看
+    </div>
+  </div>
+</div>
+
+<!-- ============ 英语 ============ -->
+<div class="section" id="english">
+  <div class="section-title">📚 每日英语学习</div>
+  <div class="eng-card">
+    <div class="eng-word">trending</div>
+    <div class="eng-phonetic">/ˈtrendɪŋ/</div>
+    <div class="eng-meaning">热门的；正在流行的</div>
+    <div class="eng-example">💡 This product is <strong>trending</strong> on TEMU right now.<br>（这个产品目前在TEMU上很热门。）</div>
+  </div>
+  <div class="eng-card">
+    <div class="eng-word">conversion rate</div>
+    <div class="eng-phonetic">/kənˈvɜːrʃən reɪt/</div>
+    <div class="eng-meaning">转化率</div>
+    <div class="eng-example">💡 Our <strong>conversion rate</strong> improved after optimizing the listing.<br>（优化listing后我们的转化率提升了。）</div>
+  </div>
+  <div class="eng-card">
+    <div class="eng-word">markup</div>
+    <div class="eng-phonetic">/ˈmɑːrkʌp/</div>
+    <div class="eng-meaning">加价；利润空间</div>
+    <div class="eng-example">💡 A 50% <strong>markup</strong> gives us enough room for promotions.<br>（50%的加价率给我们促销空间。）</div>
+  </div>
+  <div class="eng-card">
+    <div class="eng-word">dropshipping</div>
+    <div class="eng-phonetic">/ˈdrɒpʃɪpɪŋ/</div>
+    <div class="eng-meaning">一件代发；无库存电商模式</div>
+    <div class="eng-example">💡 <strong>Dropshipping</strong> reduces our inventory risk significantly.<br>（一件代发大大降低了库存风险。）</div>
+  </div>
+  <div class="eng-card">
+    <div class="eng-word">SKU</div>
+    <div class="eng-phonetic">/ˌesˈkeɪˈjuː/</div>
+    <div class="eng-meaning">库存单位；产品规格编号</div>
+    <div class="eng-example">💡 We added 20 new <strong>SKUs</strong> to our store this week.<br>（这周新增了20个SKU。）</div>
+  </div>
+</div>
+
+<!-- ============ AI视频 ============ -->
+<div class="section" id="ai">
+  <div class="section-title">🤖 AI短视频创作学习</div>
+  <div class="tip-card">
+    <div class="tip-title">🔧 推荐AI视频工具</div>
+    <div class="tip-body">
+      <div style="margin:8px 0"><strong>CapCut（剪映国际版）</strong> — 免费，AI字幕+模板+特效</div>
+      <div style="margin:8px 0"><strong>Canva</strong> — 图文视频一体化，快速生成</div>
+      <div style="margin:8px 0"><strong>HeyGen/AI数字人</strong> — AI虚拟主播，无需真人出镜</div>
+      <div style="margin:8px 0"><strong>Pictory</strong> — 文字转视频，文案自动变短视频</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-title">⚡ 30秒带货视频制作流程</div>
+    <div class="tip-body">
+      <div class="tip-step"><span class="tip-num">1</span>选品拍照/录屏（产品实拍5-8张）</div>
+      <div class="tip-step"><span class="tip-num">2</span>CapCut导入 → 选模板 → AI配字幕</div>
+      <div class="tip-step"><span class="tip-num">3</span>加BGM → 调节奏 → 前3秒hook文字</div>
+      <div class="tip-step"><span class="tip-num">4</span>结尾加CTA → "点击链接购买"</div>
+      <div class="tip-step"><span class="tip-num">5</span>导出 → 发布TEMU/TikTok/Instagram</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-title">🎯 AI视频带货3大技巧</div>
+    <div class="tip-body">
+      <div style="margin:8px 0"><strong>技巧1：AI字幕精简</strong> — 不超过8字/行，3秒读完</div>
+      <div style="margin:8px 0"><strong>技巧2：前3秒决定生死</strong> — 用悬念/冲突/痛点开头</div>
+      <div style="margin:8px 0"><strong>技巧3：AI数字人带货</strong> — HeyGen生成虚拟主播，省去真人出镜成本</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-title">📈 短视频数据分析要点</div>
+    <div class="tip-body">
+      <div style="margin:8px 0"><strong>完播率</strong> — 超过30%才算合格，低于15%需重拍</div>
+      <div style="margin:8px 0"><strong>点赞率</strong> — 超过3%说明内容有吸引力</div>
+      <div style="margin:8px 0"><strong>评论率</strong> — 超过1%说明引发讨论，适合做互动</div>
+      <div style="margin:8px 0"><strong>分享率</strong> — 超过0.5%说明有传播力，加大推广</div>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-var TK='octopus_tasks_v7', DK='octopus_date_v7';
+var TK='octopus_tasks_v9', DK='octopus_date_v9';
 var FIXED=[
   {name:'每日看新闻',time:'30分钟',id:'f1'},
   {name:'每日练英语',time:'30分钟',id:'f2'},
@@ -379,7 +333,12 @@ var FIXED=[
   {name:'短视频创作',time:'2小时',id:'f4'}
 ];
 
-(function(){
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function fmtDate(d){var w=['日','一','二','三','四','五','六'];return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 星期'+w[d.getDay()];}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},1500);}
+function genId(){return 'c'+Date.now()+Math.random().toString(36).substr(2,4);}
+
+function init(){
   var today=todayStr(), savedDate=localStorage.getItem(DK);
   var saved=JSON.parse(localStorage.getItem(TK)||'null');
   if(savedDate!==today||!saved){
@@ -389,31 +348,10 @@ var FIXED=[
     localStorage.setItem(TK,JSON.stringify(saved));
     localStorage.setItem(DK,today);
   }
-  render(); updateDate(); updateProgress();
-
-  // 添加按钮
-  var addBtn=document.getElementById('addBtn');
-  addBtn.onclick=function(e){
-    var inp=document.getElementById('taskInput');
-    var name=inp.value.trim();
-    if(!name){toast('请输入任务名称');return;}
-    addTask(name,''); inp.value=''; toast('✅ 任务已添加');
-  };
-
-  // 删除按钮 — 事件委托
-  document.addEventListener('click',function(e){
-    var t=e.target;
-    if(t.classList.contains('del-btn')){
-      var id=t.getAttribute('data-del-id');
-      if(id){delTask(id); toast('🗑️ 已删除');}
-    }
-  });
-})();
-
-function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
-function fmtDate(d){var w=['日','一','二','三','四','五','六'];return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 星期'+w[d.getDay()];}
-function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},1500);}
-function genId(){return 'c'+Date.now()+Math.random().toString(36).substr(2,4);}
+  render();
+  document.getElementById('dateBar').textContent='📅 '+fmtDate(new Date());
+  updateProgress();
+}
 
 function render(){
   var saved=JSON.parse(localStorage.getItem(TK)||'{"fixed":{}, "custom":[]}');
@@ -429,13 +367,15 @@ function render(){
     saved.custom.forEach(function(t){
       ch+='<div class="task-row"><input type="checkbox"'+(t.done?' checked':'')+' data-task-id="'+t.id+'" data-type="custom"><span class="task-label'+(t.done?' done':'')+'" data-lid="'+t.id+'">'+t.name+'</span><span class="task-time">'+(t.time||'')+'</span><button class="del-btn" data-del-id="'+t.id+'">删除</button></div>';
     });
-  }else{ch='<div class="empty-tip">暂无自定义任务，点击下方添加</div>';}
+  }else{
+    ch='<div class="empty-tip">暂无自定义任务，点击下方添加</div>';
+  }
   document.getElementById('customTasks').innerHTML=ch;
 
-  // 绑定checkbox事件
-  document.querySelectorAll('input[type="checkbox"][data-task-id]').forEach(function(cb){
-    cb.onchange=onCheck;
-  });
+  var cbs=document.querySelectorAll('input[type="checkbox"][data-task-id]');
+  for(var i=0;i<cbs.length;i++){
+    cbs[i].onchange=onCheck;
+  }
 }
 
 function onCheck(e){
@@ -443,15 +383,21 @@ function onCheck(e){
   var isC=e.target.getAttribute('data-type')==='custom';
   var checked=e.target.checked;
   var saved=JSON.parse(localStorage.getItem(TK));
-  if(isC){for(var i=0;i<saved.custom.length;i++){if(saved.custom[i].id===id){saved.custom[i].done=checked;break;}}}
-  else{saved.fixed[id]=checked;}
+  if(isC){
+    for(var i=0;i<saved.custom.length;i++){
+      if(saved.custom[i].id===id){saved.custom[i].done=checked;break;}
+    }
+  }else{
+    saved.fixed[id]=checked;
+  }
   localStorage.setItem(TK,JSON.stringify(saved));
   var label=document.querySelector('[data-lid="'+id+'"]');
-  if(label){if(checked){label.classList.add('done');toast('✅ 完成！');}else{label.classList.remove('done');}}
+  if(label){
+    if(checked){label.classList.add('done');toast('✅ 完成！');}
+    else{label.classList.remove('done');}
+  }
   updateProgress();
 }
-
-function updateDate(){document.getElementById('dateBar').textContent='📅 '+fmtDate(new Date());}
 
 function updateProgress(){
   var saved=JSON.parse(localStorage.getItem(TK));
@@ -467,15 +413,43 @@ function addTask(name,time){
   var saved=JSON.parse(localStorage.getItem(TK));
   saved.custom.push({name:name,time:time||'',id:genId(),done:false});
   localStorage.setItem(TK,JSON.stringify(saved));
-  render(); updateProgress();
+  render();
+  updateProgress();
 }
 
 function delTask(id){
   var saved=JSON.parse(localStorage.getItem(TK));
   saved.custom=saved.custom.filter(function(t){return t.id!==id;});
   localStorage.setItem(TK,JSON.stringify(saved));
-  render(); updateProgress();
+  render();
+  updateProgress();
 }
+
+// 初始化
+init();
+
+// 添加按钮
+document.getElementById('addBtn').onclick=function(){
+  var inp=document.getElementById('taskInput');
+  var name=inp.value.trim();
+  if(!name){toast('请输入任务名称');return;}
+  addTask(name,'');
+  inp.value='';
+  toast('✅ 任务已添加');
+};
+
+// 回车添加
+document.getElementById('taskInput').onkeypress=function(e){
+  if(e.key==='Enter'){document.getElementById('addBtn').click();}
+};
+
+// 删除按钮 — 事件委托
+document.body.onclick=function(e){
+  if(e.target && e.target.classList && e.target.classList.contains('del-btn')){
+    var id=e.target.getAttribute('data-del-id');
+    if(id){delTask(id);toast('🗑️ 已删除');}
+  }
+};
 </script>
 </body>
 </html>
